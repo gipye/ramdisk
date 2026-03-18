@@ -67,6 +67,10 @@ static const struct blk_mq_ops ramdisk_mq_ops = {
     .queue_rq = ramdisk_queue_rq,
 };
 
+static const struct block_device_operations ramdisk_fops = {
+    .owner = THIS_MODULE,
+};
+
 static int __init ramdisk_init(void)
 {
     struct ramdisk_dev *rd;
@@ -102,13 +106,14 @@ static int __init ramdisk_init(void)
 
     rd->disk->first_minor  = 0;
     rd->disk->minors       = RAMDISK_MINORS;
+    rd->disk->fops         = &ramdisk_fops;
     rd->disk->private_data = rd;
     rd->disk->flags       |= GENHD_FL_NO_PART;
     snprintf(rd->disk->disk_name, DISK_NAME_LEN, RAMDISK_NAME);
-    set_capacity(rd->disk, rd->size >> SECTOR_SHIFT);
     ret = device_add_disk(NULL, rd->disk, ramdisk_attr_groups);
     if (ret)
         goto err_add_disk;
+    set_capacity(rd->disk, rd->size >> SECTOR_SHIFT);
 
     rd_dev = rd;
     pr_info("ramdisk: loaded, size=%dMB\n", size_mb);

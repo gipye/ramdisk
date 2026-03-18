@@ -106,9 +106,7 @@ static int __init ramdisk_init(void)
     rd->disk->flags       |= GENHD_FL_NO_PART;
     snprintf(rd->disk->disk_name, DISK_NAME_LEN, RAMDISK_NAME);
     set_capacity(rd->disk, rd->size >> SECTOR_SHIFT);
-    rd->disk->groups = ramdisk_attr_groups;
-
-    ret = add_disk(rd->disk);
+    ret = device_add_disk(NULL, rd->disk, ramdisk_attr_groups);
     if (ret)
         goto err_add_disk;
 

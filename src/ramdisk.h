@@ -4,14 +4,12 @@
 
 #include <linux/blkdev.h>
 #include <linux/blk-mq.h>
-#include <linux/genhd.h>
 #include <linux/atomic.h>
 #include <linux/spinlock.h>
 #include <linux/vmalloc.h>
 
 #define RAMDISK_NAME     "ramdisk"
 #define RAMDISK_MINORS   1
-#define SECTOR_SIZE      512
 
 struct ramdisk_dev {
     u8                    *data;
